@@ -29,7 +29,7 @@ Example
 |id|_integer_|Account identification|
 |name|_string_|Account name|
 |notes|_string_|Detailed account description|
-|inverted|_boolean_|Indicates an inverted behavior from expected from parent account|
+|inverted|_boolean_|Indicates an inverted behavior as expected from parent account|
 |minors|_list_|A list of [minor](accounts#the-minor-account-object) accounts|
 
 Example Response
@@ -51,7 +51,7 @@ Example Response
 |id|_integer_|Account identification|
 |name|_string_|Account name|
 |notes|_string_|Detailed account description|
-|inverted|_boolean_|Indicates an inverted behavior from expected from parent account|
+|inverted|_boolean_|Indicates an inverted behavior as expected from parent account|
 |subs|_list_|A list of [subaccounts](accounts#the-subaccount-object)|
 
 Example Response
