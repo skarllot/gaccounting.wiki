@@ -1,1 +1,176 @@
 = API Reference
+Fabrício Godoy <skarllot@gmail.com>
+v0.1, 2015-11-29
+:data-uri:
+:icons:
+:source-highlighter: pygments
+:theme: flask
+:toc2:
+:toclevels: 2
+
+The gaccounting API is based on http://en.wikipedia.org/wiki/Representational_State_Transfer[REST]
+specification. It uses HTTP response codes to indicate errors and support
+cross-origin resource sharing (http://en.wikipedia.org/wiki/Cross-origin_resource_sharing[CORS]).
+All responses are in http://www.json.org/[JSON] format, including errors.
+
+== Topics
+
+=== Authentication
+Soon
+
+=== Errors
+Soon
+
+=== Pagination
+Soon
+
+== Core Resources
+
+=== Accounts
+
+A account object represents an account which keep track of financial transactions. All accounts are arranged into hierarchical manner, as described below:
+
+.Example
+----
+Account 100.01 - Available/Cash
+----
+
+[cols="^,^,^,^,^",frame="none",grid="none",options="header",width="50%"]
+|===
+|1|0|0|.|01
+|Assets|Current Assets|Available||Cash
+|===
+
+Additionally, each account can have a set of subaccounts for more detailed
+transaction.
+
+.Example
+----
+Account 100.01.1 - Available/Cash (Head Office)
+----
+
+==== The account object
+
+.Account attributes
+[cols=">1,<1,<6",frame="none",grid="rows"]
+|===
+|id|[small]#_ObjectId_#|Account unique identifier
+|name|[small]#_string_#|Account name
+|notes|[small]#_string_#|Detailed account description
+|inverted|[small]#_boolean_#|Indicates an inverted behavior as expected from parent account
+|minors|[small]#_list_#|A list of <<minor,Minor>> objects
+|===
+
+.Example Response
+[source,json]
+----
+{
+    "id": 100,
+    "name": "Available",
+    "minors": []
+}
+----
+
+[[minor]]
+==== The minor object
+
+.Minor attributes
+[cols=">1,<1,<6",frame="none",grid="rows"]
+|===
+|id|[small]#_ObjectId_#|Account unique identifier
+|name|[small]#_string_#|Account name
+|notes|[small]#_string_#|Detailed account description
+|inverted|[small]#_boolean_#|Indicates an inverted behavior as expected from parent account
+|subs|[small]#_list_#|A list of <<subaccount,SubAccount>> objects
+|===
+
+.Example Response
+[source,json]
+----
+{
+    "id": 7,
+    "name": "Accumulated Depreciation",
+    "inverted": true,
+    "subs": []
+}
+----
+
+[[subaccount]]
+==== The subaccount object
+
+.SubAccount attributes
+[cols=">1,<1,<6",frame="none",grid="rows"]
+|===
+|id|[small]#_ObjectId_#|Account unique identifier
+|name|[small]#_string_#|Account name
+|notes|[small]#_string_#|Detailed account description
+|===
+
+.Example Response
+[source,json]
+----
+{
+    "_id": 1,
+    "name": "Google for Work",
+    "notes": "Includes e-mail, storage, calendar, docs etc"
+}
+----
+
+==== List all accounts
+
+Returns a list of accounts.
+
+.List all accounts arguments
+[cols=">1,<1,<6",frame="none",grid="rows"]
+|===
+|level|[small]#_integer_#|Indicates which level should be retrieved
+|===
+
+.Definition
+[source,console]
+GET https://api/v1/accounts
+
+===== Example
+
+.Request
+[source,console]
+----
+curl https://api/v1/accounts/?level=1 \
+   -u BQokikJOvBiI2HlWgH4olfQ2:
+----
+
+.Response
+[source,json]
+----
+[
+    {
+        "id": 1,
+        "name": "Assets"
+    },
+    {
+        "id": 2,
+        "name": "Liabilities and Stockholders' Equity"
+    },
+    {
+        "id": 3,
+        "name": "Expenses (Income Statement Accounts)"
+    },
+    {
+        "id": 4,
+        "name": "Revenues (Income Statement Accounts)"
+    },
+    {
+        "id": 5,
+        "name": "Results Calculation"
+    }
+]
+----
+
+=== Entries
+Soon.
+
+[appendix]
+== Thanks To
+* http://www.vinaysahni.com/best-practices-for-a-pragmatic-restful-api[Best Practices for Designing a Pragmatic RESTful API]
+* https://stripe.com/docs/api/curl[Stripe API Reference]
+* https://plus.google.com/114112334290393746697/posts/CdXJt6hVn5A[Dan Allen Google+ post about AsciiDoc]
