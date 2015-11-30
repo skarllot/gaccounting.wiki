@@ -127,13 +127,13 @@ Returns a list of accounts.
 |===
 
 .Definition
-[source,console]
+[source,bash]
 GET https://api/v1/accounts
 
 ===== Example
 
 .Request
-[source,console]
+[source,bash]
 ----
 curl https://api/v1/accounts/?level=1 \
    -u BQokikJOvBiI2HlWgH4olfQ2:
