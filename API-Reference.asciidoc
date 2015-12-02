@@ -7,6 +7,7 @@ v0.1, 2015-11-29
 :theme: flask
 :toc2:
 :toclevels: 2
+:apiaddr: https://api.example.com
 
 The gaccounting API is based on http://en.wikipedia.org/wiki/Representational_State_Transfer[REST]
 specification. It uses HTTP response codes to indicate errors and support
@@ -35,7 +36,7 @@ A account object represents an account which keep track of financial transaction
 Account 100.01 - Available/Cash
 ----
 
-[cols="^,^,^,^,^",frame="none",grid="none",options="header",width="50%"]
+[cols="^,^,^,^,^",frame="none",grid="both",options="header",width="50%"]
 |===
 |1|0|0|.|01
 |Assets|Current Assets|Available||Cash
@@ -51,10 +52,10 @@ Account 100.01.1 - Available/Cash (Head Office)
 
 ==== The account object
 
-.Account attributes
+*Attributes*
 [cols=">1,<1,<6",frame="none",grid="rows"]
 |===
-|id|[small]#_ObjectId_#|Account unique identifier
+|id|[small]#_integer_#|Account unique identifier
 |name|[small]#_string_#|Account name
 |notes|[small]#_string_#|Detailed account description
 |inverted|[small]#_boolean_#|Indicates an inverted behavior as expected from parent account
@@ -74,10 +75,10 @@ Account 100.01.1 - Available/Cash (Head Office)
 [[minor]]
 ==== The minor object
 
-.Minor attributes
+*Attributes*
 [cols=">1,<1,<6",frame="none",grid="rows"]
 |===
-|id|[small]#_ObjectId_#|Account unique identifier
+|id|[small]#_integer_#|Account unique identifier
 |name|[small]#_string_#|Account name
 |notes|[small]#_string_#|Detailed account description
 |inverted|[small]#_boolean_#|Indicates an inverted behavior as expected from parent account
@@ -98,10 +99,10 @@ Account 100.01.1 - Available/Cash (Head Office)
 [[subaccount]]
 ==== The subaccount object
 
-.SubAccount attributes
+*Attributes*
 [cols=">1,<1,<6",frame="none",grid="rows"]
 |===
-|id|[small]#_ObjectId_#|Account unique identifier
+|id|[small]#_integer_#|Account unique identifier
 |name|[small]#_string_#|Account name
 |notes|[small]#_string_#|Detailed account description
 |===
@@ -110,7 +111,7 @@ Account 100.01.1 - Available/Cash (Head Office)
 [source,json]
 ----
 {
-    "_id": 1,
+    "id": 1,
     "name": "Google for Work",
     "notes": "Includes e-mail, storage, calendar, docs etc"
 }
@@ -120,7 +121,7 @@ Account 100.01.1 - Available/Cash (Head Office)
 
 Returns a list of accounts.
 
-.List all accounts arguments
+*Arguments*
 [cols=">1,<1,<6",frame="none",grid="rows"]
 |===
 |level|[small]#_integer_#|Indicates which level should be retrieved
@@ -168,6 +169,104 @@ curl https://api/v1/accounts/?level=1 \
 
 === Entries
 Soon.
+
+=== Session
+
+An session object allows you to control own session.
+
+==== The session object
+
+*Attributes*
+[cols=">2,<1,<8",frame="none",grid="rows"]
+|===
+|id|[small]#_string_#|Session unique identifier
+|enc_session_key|[small]#_string_#|XOR encrypted session key
+|salt|[small]#_string_#|User password salt
+|name|[small]#_string_#|User name
+|user|[small]#_ObjectId_#|User unique identifier
+|===
+
+.Example Response
+[source,json]
+----
+{
+    "id": "Wo524M4F1BPDgVxBr+mclsoMdTNC1CRQetnHADpUrGI=",
+    "enc_session_key": "wln7cSAx9tTAznK9s4FcEgmd9jwOrXW5EXkmheTN9+Y=",
+    "salt": "Y0ea1poJCyWCd+yPum+ZQZov+ySJgVEGV8lEzNEUjpc="
+    "name": "john",
+    "user": "565e571e4b20bc85b22d47fe"
+}
+----
+
+==== Create a new session
+
+Requests the creation of a new session and gets a chalenge to confirm
+authentication
+
+.Definition
+[source,bash]
+POST https://api/v1/session
+
+*Headers*
+[cols=">1,<1,<6",frame="none",grid="rows"]
+|===
+|Authorization|[small]#_request_#|Basic authentication (no password)
+|===
+
+===== Example
+
+.Request
+[source,bash]
+----
+curl https://api/v1/session \
+   -u john:
+   -X POST
+----
+
+.Response
+[source,json]
+----
+{
+    "id": "Wo524M4F1BPDgVxBr+mclsoMdTNC1CRQetnHADpUrGI=",
+    "enc_session_key": "wln7cSAx9tTAznK9s4FcEgmd9jwOrXW5EXkmheTN9+Y=",
+    "salt": "Y0ea1poJCyWCd+yPum+ZQZov+ySJgVEGV8lEzNEUjpc="
+    "name": "john",
+}
+----
+
+==== Acknownledge chalenge
+
+Acknownledge user authentication.
+
+.Definition
+[source,bash]
+POST https://api/v1/session
+
+*Headers*
+[cols=">1,<1,<6",frame="none",grid="rows"]
+|===
+|Authorization|[small]#_request_#|Basic authentication (SessionId and Acknownledge)
+|===
+
+===== Example
+
+.Request
+[source,bash]
+----
+curl https://api/v1/session \
+   -u Wo524M4F1BPDgVxBr+mclsoMdTNC1CRQetnHADpUrGI=:/DKCMpk/80ylZjHkoQHWA5PK0SFxmX7gtWK/eFKy/tA=
+   -X POST
+----
+
+.Response
+[source,json]
+----
+{
+    "id": "Wo524M4F1BPDgVxBr+mclsoMdTNC1CRQetnHADpUrGI=",
+    "name": "john",
+    "user": "565e571e4b20bc85b22d47fe"
+}
+----
 
 [appendix]
 == Thanks To
